@@ -2,3 +2,7 @@
 /.angular
 /dist
 .tsbuildinfo
+# Variables de entorno
+.env
+.env.*
+!.env.example

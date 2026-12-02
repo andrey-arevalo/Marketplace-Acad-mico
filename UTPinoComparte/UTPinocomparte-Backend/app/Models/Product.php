@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,18 +15,32 @@ class Product extends Model
 
     protected $fillable = [
         'nom_prod',
+        'descripcion',
         'precio',
         'cat_prodid',
-        'desc_prod',
         'stock',
         'img_prod',
         'estado',
+        'tipo_publicacion',
+        'usuarioid',
         'motivo_intercambio'
     ];
 
-    // Relación con Publicacion
     public function publicaciones()
     {
-        return $this->hasMany(Publication::class, 'productoid', 'productoid');
+        return $this->hasMany(
+            Publication::class,
+            'productoid',
+            'productoid'
+        );
+    }
+
+    public function usuario()
+    {
+        return $this->belongsTo(
+            User::class,
+            'usuarioid',
+            'usuarioid'
+        );
     }
 }

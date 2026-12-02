@@ -59,11 +59,10 @@ export class PublicacionProductComponent {
       this.errorMessage = 'El nombre del producto es obligatorio.';
       return;
     }
-
-    if (this.producto.precio <= 0) {
-      this.errorMessage = 'El precio debe ser mayor que 0.';
-      return;
-    }
+if (this.producto.estado === 'Disponible' && this.producto.precio <= 0) {
+  this.errorMessage = 'El precio debe ser mayor que 0.';
+  return;
+}
 
     if (this.producto.stock <= 0) {
       this.errorMessage = 'El stock debe ser al menos 1.';

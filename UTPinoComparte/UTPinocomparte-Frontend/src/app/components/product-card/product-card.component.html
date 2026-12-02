@@ -1,8 +1,9 @@
+
 <article class="product-card">
 
   <a
     class="product-image-link"
-    [routerLink]="product.productoid ? ['/producto', product.productoid] : ['/']"
+    [routerLink]="product.publicacionid ? ['/producto', product.publicacionid] : ['/']"
   >
     <img
       class="product-image"
@@ -44,6 +45,15 @@
     <span *ngIf="product.estado" class="status">
       {{ product.estado }}
     </span>
+
+    <button
+      type="button"
+      class="product-action-button"
+      [class.exchange-button]="esIntercambio"
+      [routerLink]="product.publicacionid ? ['/producto', product.publicacionid] : ['/']"
+    >
+      {{ esIntercambio ? 'Contactar al vendedor' : 'Comprar' }}
+    </button>
 
   </div>
 
