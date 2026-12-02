@@ -88,3 +88,28 @@ h3 {
   display: inline-block;
   margin-top: 10px;
 }
+.product-action-button {
+  width: 100%;
+  padding: 11px 16px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.product-action-button:hover {
+  background: #1d4ed8;
+}
+
+.product-action-button.exchange-button {
+  background: #0f766e;
+}
+
+.product-action-button.exchange-button:hover {
+  background: #115e59;
+}

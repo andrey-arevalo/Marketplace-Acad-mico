@@ -1,7 +1,8 @@
+
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { ProductService, Producto } from '../../services/product.service';
+import { ProductService, Producto, Publicacion } from '../../services/product.service';
 
 @Component({
   selector: 'app-detailproduct',
@@ -20,21 +21,17 @@ export class DetailProductComponent implements OnInit {
   private readonly productService = inject(ProductService);
 
   producto: Producto | null = null;
+  publicacion: Publicacion | null = null;
 
   loading: boolean = true;
   errorMessage: string = '';
 
   ngOnInit(): void {
-    const id = Number(
-      this.route.snapshot.paramMap.get('id')
-    );
+    const id = Number(this.route.snapshot.paramMap.get('id'));
 
     if (!id) {
-      this.errorMessage =
-        'El producto solicitado no es válido.';
-
+      this.errorMessage = 'La publicación solicitada no es válida.';
       this.loading = false;
-
       return;
     }
 
@@ -43,76 +40,37 @@ export class DetailProductComponent implements OnInit {
 
   cargarProducto(id: number): void {
     this.productService.getProducto(id).subscribe({
-      next: (producto) => {
-        this.producto = producto;
+      next: (response: Publicacion) => {
+        this.publicacion = response;
+        this.producto = response.producto;
 
         this.loading = false;
       },
       error: (error) => {
-        console.error(
-          'Error al obtener producto:',
-          error
-        );
+        console.error('Error al obtener publicación:', error);
 
-        this.errorMessage =
-          'No se pudo encontrar el producto.';
-
+        this.errorMessage = 'No se pudo encontrar el producto.';
         this.loading = false;
       }
     });
   }
 
   get autorId(): number | null {
-    const p: any = this.producto;
-    if (!p) return null;
-
-    const rawId =
-      p.usuario?.usuarioid ??
-      p.usuario?.id ??
-      p.publicacion?.usuario?.usuarioid ??
-      p.publicacion?.usuario?.id ??
-      p.usuarioid ??
-      p.publicacion?.usuarioid ??
-      null;
-
-    return rawId ? Number(rawId) : null;
+    return this.producto?.usuario?.usuarioid ?? null;
   }
 
   get autorNombre(): string {
-    const p: any = this.producto;
-    return (
-      p?.usuario?.nom_us ??
-      p?.usuario?.nombre ??
-      p?.usuario?.name ??
-      p?.publicacion?.usuario?.nom_us ??
-      p?.publicacion?.usuario?.nombre ??
-      p?.nom_us ??
-      'Usuario'
-    );
+    return this.producto?.usuario?.nom_us || 'Usuario';
   }
 
   get autorFoto(): string | null {
-    const p: any = this.producto;
-    const rawFoto =
-      p?.usuario?.foto ??
-      p?.usuario?.avatar ??
-      p?.usuario?.img_us ??
-      p?.publicacion?.usuario?.foto ??
-      p?.foto ??
-      null;
-
-    return this.formatearUrlImagen(rawFoto);
+    return this.formatearUrlImagen(
+      this.producto?.usuario?.foto
+    );
   }
 
   get descripcionProducto(): string {
-    const p: any = this.producto;
-    return (
-      p?.descripcion ??
-      p?.desc_prod ??
-      p?.detalle ??
-      p?.publicacion?.descripcion ??
-      ''
-    );
+    return this.producto?.descripcion || '';
   }
 
   irAPerfilPublico(): void {
@@ -122,26 +80,41 @@ export class DetailProductComponent implements OnInit {
   }
 
   enviarMensajeAlAutor(): void {
-    if (!this.autorId) return;
+  if (!this.autorId) return;
 
-    const token = localStorage.getItem('token') || localStorage.getItem('auth_token');
-    if (!token) {
-      this.router.navigate(['/login'], {
-        queryParams: { returnUrl: `/chat?destinatarioId=${this.autorId}` }
-      });
-      return;
-    }
+  const token =
+    localStorage.getItem('token') ||
+    localStorage.getItem('auth_token');
 
-    this.router.navigate(['/chat'], {
-      queryParams: { destinatarioId: this.autorId }
+  if (!token) {
+    this.router.navigate(['/login'], {
+      queryParams: {
+        returnUrl: `/chat?destinatarioId=${this.autorId}`
+      }
     });
+    return;
   }
+
+  this.router.navigate(['/chat'], {
+    queryParams: {
+      destinatarioId: this.autorId,
+      nombre: this.autorNombre,
+      foto: this.producto?.usuario?.foto || ''
+    }
+  });
+}
 
   formatearUrlImagen(ruta?: string | null): string | null {
     if (!ruta) return null;
-    if (ruta.startsWith('http://') || ruta.startsWith('https://') || ruta.startsWith('assets/')) {
+
+    if (
+      ruta.startsWith('http://') ||
+      ruta.startsWith('https://') ||
+      ruta.startsWith('assets/')
+    ) {
       return ruta;
     }
+
     return `http://127.0.0.1:8000/storage/${ruta}`;
   }
 
@@ -150,34 +123,24 @@ export class DetailProductComponent implements OnInit {
   }
 
   eliminarProducto(): void {
-    if (!this.producto?.productoid) {
-      return;
-    }
+    if (!this.publicacion?.publicacionid) return;
 
     const confirmar = confirm(
-      '¿Estás seguro de que deseas eliminar este producto?'
+      '¿Estás seguro de que deseas eliminar esta publicación?'
     );
 
-    if (!confirmar) {
-      return;
-    }
+    if (!confirmar) return;
 
     this.productService
-      .eliminarProducto(this.producto.productoid)
+      .eliminarPublicacion(this.publicacion.publicacionid)
       .subscribe({
         next: () => {
-          alert('Producto eliminado correctamente.');
-
+          alert('Publicación eliminada correctamente.');
           this.router.navigate(['/']);
         },
         error: (error) => {
-          console.error(
-            'Error al eliminar:',
-            error
-          );
-
-          this.errorMessage =
-            'No se pudo eliminar el producto.';
+          console.error('Error al eliminar:', error);
+          this.errorMessage = 'No se pudo eliminar la publicación.';
         }
       });
   }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 export type TipoPublicacion = 'venta' | 'intercambio';
@@ -13,6 +13,7 @@ export interface ProductCardData {
   categoria?: string;
   tipoPublicacion?: TipoPublicacion;
   estado?: string;
+  publicacionid?: number;
 }
 
 @Component({
@@ -25,7 +26,17 @@ export interface ProductCardData {
 export class ProductCardComponent {
   @Input({ required: true }) product!: ProductCardData;
 
+  @Output() accionClick = new EventEmitter<ProductCardData>();
+
   get esIntercambio(): boolean {
     return this.product.tipoPublicacion === 'intercambio';
+  }
+
+  get textoBoton(): string {
+    return this.esIntercambio ? 'Contactar al vendedor' : 'Comprar';
+  }
+
+  ejecutarAccion(): void {
+    this.accionClick.emit(this.product);
   }
 }

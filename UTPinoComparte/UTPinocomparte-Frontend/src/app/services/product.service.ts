@@ -1,16 +1,38 @@
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
+export interface UsuarioProducto {
+  usuarioid?: number;
+  nom_us?: string;
+  correo?: string;
+  foto?: string | null;
+}
 
 export interface Producto {
   productoid?: number;
   nom_prod: string;
   img_prod?: string | null;
-  precio: number;
+  precio: number | string;
   stock: number;
   estado: string;
   cat_prodid: number;
   categoria?: string;
+  descripcion?: string;
+  tipo_publicacion?: string;
+  usuarioid?: number;
+  motivo_intercambio?: string;
+  usuario?: UsuarioProducto;
+}
+
+export interface Publicacion {
+  publicacionid: number;
+  fecha?: string;
+  hora?: string;
+  estado: string;
+  productoid: number;
+  producto: Producto;
 }
 
 export interface ProductoPayload {
@@ -28,24 +50,23 @@ export interface ProductoPayload {
 export class ProductService {
 
   private readonly http = inject(HttpClient);
+
   private readonly apiUrl = 'http://127.0.0.1:8000/api/publicaciones';
 
-  getProductos(): Observable<Producto[]> {
-    return this.http.get<Producto[]>(this.apiUrl);
+  getProductos(): Observable<Publicacion[]> {
+    return this.http.get<Publicacion[]>(this.apiUrl);
   }
 
-  getProducto(id: number): Observable<Producto> {
-    return this.http.get<Producto>(`${this.apiUrl}/${id}`);
+  getProducto(id: number): Observable<Publicacion> {
+    return this.http.get<Publicacion>(`${this.apiUrl}/${id}`);
   }
 
-  // AQUÍ ESTÁ LA CLAVE: Adjuntamos el Token del localStorage en los headers
   crearProducto(producto: ProductoPayload | FormData): Observable<any> {
-    // Busca el token con el nombre que usen en el Login (ajusta 'token' o 'auth_token' si es necesario)
-    const token = localStorage.getItem('token') || localStorage.getItem('auth_token') || '';
-    
+    const token = localStorage.getItem('token') ||
+                  localStorage.getItem('auth_token') || '';
+
     const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
-      // Ojo: No pongas 'Content-Type' cuando usas FormData, Angular lo calcula solo.
+      Authorization: `Bearer ${token}`
     });
 
     return this.http.post<any>(this.apiUrl, producto, { headers });
@@ -55,9 +76,11 @@ export class ProductService {
     id: number,
     producto: ProductoPayload | FormData
   ): Observable<any> {
-    const token = localStorage.getItem('token') || localStorage.getItem('auth_token') || '';
+    const token = localStorage.getItem('token') ||
+                  localStorage.getItem('auth_token') || '';
+
     const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
+      Authorization: `Bearer ${token}`
     });
 
     return this.http.put<any>(
@@ -68,9 +91,11 @@ export class ProductService {
   }
 
   eliminarProducto(id: number): Observable<void> {
-    const token = localStorage.getItem('token') || localStorage.getItem('auth_token') || '';
+    const token = localStorage.getItem('token') ||
+                  localStorage.getItem('auth_token') || '';
+
     const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
+      Authorization: `Bearer ${token}`
     });
 
     return this.http.delete<void>(
@@ -78,21 +103,32 @@ export class ProductService {
       { headers }
     );
   }
-  getMisPublicaciones(): Observable<any[]> {
-  const token = localStorage.getItem('auth_token') || '';
-  const headers = new HttpHeaders({
-    'Authorization': `Bearer ${token}`
-  });
 
-  // Apunta a la nueva ruta que creamos en Laravel
-  return this.http.get<any[]>('http://127.0.0.1:8000/api/mis-publicaciones', { headers });
-}
+  getMisPublicaciones(): Observable<Publicacion[]> {
+    const token = localStorage.getItem('token') ||
+                  localStorage.getItem('auth_token') || '';
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+
+    return this.http.get<Publicacion[]>(
+      'http://127.0.0.1:8000/api/mis-publicaciones',
+      { headers }
+    );
+  }
+
   eliminarPublicacion(id: number): Observable<any> {
-  const token = localStorage.getItem('auth_token') || '';
-  const headers = new HttpHeaders({
-    'Authorization': `Bearer ${token}`
-  });
+    const token = localStorage.getItem('token') ||
+                  localStorage.getItem('auth_token') || '';
 
-  return this.http.delete(`http://127.0.0.1:8000/api/publicaciones/${id}`, { headers });
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+
+    return this.http.delete(
+      `${this.apiUrl}/${id}`,
+      { headers }
+    );
   }
 }

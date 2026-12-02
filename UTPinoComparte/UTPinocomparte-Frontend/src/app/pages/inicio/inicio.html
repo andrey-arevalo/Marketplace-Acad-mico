@@ -1,3 +1,4 @@
+
 <!-- SECCIÓN HERO EDITORIAL -->
 <main class="container-fluid px-4 px-lg-5 py-5 hero-figma-bg">
     <div class="row align-items-center g-5">
@@ -5,37 +6,38 @@
             <span class="badge rounded-pill mb-3 px-3 py-2 fw-semibold badge-figma">
                 <i class="fa-solid fa-bolt"></i> Plataforma de intercambio universal
             </span>
+
             <h1 class="display-4 fw-bold mb-4 title-figma">
                 Compra, vende e <span class="gold-text">intercambia</span> cualquier cosa
             </h1>
+
             <p class="desc-figma mb-4 fs-6">
                 La plataforma donde compradores y vendedores de la UTP se encuentran para negociar sin
                 intermediarios con total seguridad.
             </p>
 
             <div class="d-flex flex-wrap gap-3 mb-5">
-                <!-- Botón Empezar ahora -> Te manda a publicar (validando sesión) -->
                 <button (click)="irAPublicar()" class="btn btn-lg rounded-3 px-4 fw-bold gold-main-btn d-flex align-items-center">
                     Empezar ahora <i class="fa-solid fa-arrow-right ms-2"></i>
                 </button>
-                
-                <!-- Botón Centro de ayuda -> Te lleva al formulario de reportes de soporte -->
+
                 <a routerLink="/soporte"
                     class="btn btn-lg rounded-3 px-4 fw-bold outline-custom-btn text-decoration-none d-flex align-items-center">
                     Centro de ayuda
                 </a>
             </div>
 
-            <!-- Estadísticas de plataforma -->
             <div class="row g-4">
                 <div class="col-4">
                     <h3 class="fw-bold mb-0 fs-2 stat-num">48.200<span class="gold-text">+</span></h3>
                     <small class="stat-label">Artículos activos</small>
                 </div>
+
                 <div class="col-4">
                     <h3 class="fw-bold mb-0 fs-2 stat-num">12.500</h3>
                     <small class="stat-label">Usuarios verificados</small>
                 </div>
+
                 <div class="col-4">
                     <h3 class="fw-bold mb-0 fs-2 stat-num">$4.8<span class="gold-text">B</span></h3>
                     <small class="stat-label">En transacciones</small>
@@ -49,23 +51,31 @@
                 <span class="badge position-absolute top-0 start-0 m-4 px-3 py-2 rounded-2 fw-bold gold-badge">
                     Destacado
                 </span>
+
                 <div class="overflow-hidden rounded-3 mb-3" style="height: 220px; background: #111;">
-                    <img src="assets/imgs/Iphone.webp" class="w-100 h-100 object-fit-cover opacity-75 transition-scale"
-                        style="transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.08)'"
-                        onmouseout="this.style.transform='scale(1)'" alt="iPhone">
+                    <img src="assets/imgs/Iphone.webp"
+                        class="w-100 h-100 object-fit-cover opacity-75 transition-scale"
+                        style="transition: transform 0.3s ease;"
+                        onmouseover="this.style.transform='scale(1.08)'"
+                        onmouseout="this.style.transform='scale(1)'"
+                        alt="iPhone">
                 </div>
+
                 <div class="card-body p-0">
                     <small class="card-sub">Electrónica · Excelente estado</small>
                     <h5 class="fw-bold card-title-figma mt-1 mb-3">iPhone 15 Pro 256GB Titanio Natural</h5>
+
                     <div class="d-flex align-items-center gap-2 mb-2">
                         <span class="fs-4 fw-bold price-main">S/ 850.00</span>
                         <span class="text-decoration-line-through price-old small">S/ 990.00</span>
                         <span class="ms-auto fw-bold small gold-text"><i class="fa-solid fa-star"></i> 4.9</span>
                     </div>
+
                     <div class="location-text small d-flex align-items-center gap-1">
                         <i class="fa-solid fa-location-dot"></i> Lima, Perú
                     </div>
                 </div>
+
                 <div class="position-absolute px-3 py-2 rounded-pill shadow-sm small fw-bold text-success d-flex align-items-center gap-2 secure-badge"
                     style="bottom: -15px; right: 20px;">
                     <i class="fa-solid fa-lock"></i> Pago seguro
@@ -77,6 +87,7 @@
 
 <!-- SECCIÓN DE ARTÍCULOS Y FILTROS -->
 <section class="container-fluid px-4 px-lg-5 py-5 content-section-figma">
+
     <!-- Filtros por categoría -->
     <div class="d-flex flex-wrap gap-2 mb-3 overflow-auto pb-2">
         <button class="btn px-3 py-2 rounded-pill fw-bold category-btn"
@@ -84,36 +95,43 @@
             (click)="filterCategory('all')">
             <i class="fa-solid fa-house-chimney me-1"></i> Todo
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'electronica' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('electronica')">
             <i class="fa-solid fa-laptop me-1"></i> Electrónica
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'ropa' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('ropa')">
             <i class="fa-solid fa-shirt me-1"></i> Ropa
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'vehiculos' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('vehiculos')">
             <i class="fa-solid fa-car me-1"></i> Vehículos
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'libros' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('libros')">
             <i class="fa-solid fa-book me-1"></i> Libros
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'arte' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('arte')">
             <i class="fa-solid fa-palette me-1"></i> Arte
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'deportes' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('deportes')">
             <i class="fa-solid fa-futbol me-1"></i> Deportes
         </button>
+
         <button class="btn px-3 py-2 rounded-pill category-btn"
             [ngClass]="selectedCategory === 'coleccion' ? 'category-btn-active fw-bold' : 'fw-medium'"
             (click)="filterCategory('coleccion')">
@@ -125,48 +143,65 @@
     <div class="d-flex gap-3 mb-4 border-bottom pb-2 tabs-figma-container">
         <button class="btn btn-link text-decoration-none tab-btn p-0 pb-2"
             [ngClass]="selectedTab === 'all' ? 'fw-bold tab-active' : 'fw-semibold tab-inactive'"
-            (click)="filterTab('all')">Todos</button>
+            (click)="filterTab('all')">
+            Todos
+        </button>
+
         <button class="btn btn-link text-decoration-none tab-btn p-0 pb-2"
             [ngClass]="selectedTab === 'venta' ? 'fw-bold tab-active' : 'fw-semibold tab-inactive'"
-            (click)="filterTab('venta')">En venta</button>
+            (click)="filterTab('venta')">
+            En venta
+        </button>
+
         <button class="btn btn-link text-decoration-none tab-btn p-0 pb-2"
             [ngClass]="selectedTab === 'intercambio' ? 'fw-bold tab-active' : 'fw-semibold tab-inactive'"
-            (click)="filterTab('intercambio')">Intercambio</button>
+            (click)="filterTab('intercambio')">
+            Intercambio
+        </button>
     </div>
 
-    <!-- Contador de resultados dinámico -->
+    <!-- Contador de resultados -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold title-figma mb-0">Artículos disponibles</h2>
-        <span class="text-muted small" id="results-count">{{ filteredItems.length }} resultados</span>
+        <span class="text-muted small">{{ filteredItems.length }} resultados</span>
     </div>
 
-    <!-- Panel de artículos -->
+    <!-- Panel de artículos con componente reutilizable -->
     <div class="row g-4">
-        <div *ngFor="let item of filteredItems" class="col-12 col-sm-6 col-lg-3 item-card">
-            <div class="card border-0 shadow-sm p-3 rounded-4 position-relative h-100 card-figma-bg">
-                <button class="position-absolute top-0 end-0 m-4 btn rounded-circle p-2 fav-btn bg-white shadow-sm"
+
+        <div *ngFor="let item of filteredItems" class="col-12 col-sm-6 col-lg-3">
+
+            <div class="position-relative h-100">
+
+                <!-- Botón de favoritos -->
+                <button
+                    type="button"
+                    class="position-absolute top-0 end-0 m-3 btn rounded-circle p-2 fav-btn bg-white shadow-sm"
+                    style="z-index: 5;"
                     (click)="item.isFavorite = !item.isFavorite">
-                    <i class="fa-regular fa-heart" [ngClass]="{'text-danger fa-solid': item.isFavorite}"></i>
+
+                    <i class="fa-regular fa-heart"
+                        [ngClass]="{'text-danger fa-solid': item.isFavorite}">
+                    </i>
                 </button>
-                <div class="overflow-hidden rounded-3 mb-3 d-flex align-items-center justify-content-center" style="height: 180px; background: #f8f9fa;">
-                <img [src]="item.image" 
-                 class="w-100 h-100 object-fit-contain transition-scale"
-                 style="transition: transform 0.3s ease; max-height: 180px;" 
-                 [alt]="item.title">
-                </div>
-                <div class="card-body p-0 d-flex flex-column">
-                    <small class="card-sub">{{ item.subtitle }}</small>
-                    <h6 class="fw-bold card-title-figma mt-1 mb-2">{{ item.title }}</h6>
-                    <div class="d-flex align-items-center gap-2 mb-3 mt-auto">
-                        <span *ngIf="item.type === 'venta'" class="fs-5 fw-bold price-main">{{ item.price }}</span>
-                        <span *ngIf="item.type === 'venta' && item.oldPrice"
-                            class="text-decoration-line-through price-old small">{{ item.oldPrice }}</span>
-                        <span *ngIf="item.type === 'intercambio'"
-                            class="fs-5 fw-bold intercambio-card">Intercambio</span>
-                    </div>
-                </div>
+
+                <!-- Tarjeta reutilizable -->
+                <app-product-card
+                    [product]="{
+                        publicacionid: item.publicacionid,
+                        productoid: item.productoid,
+                        nom_prod: item.title,
+                        img_prod: item.image,
+                        precio: item.price,
+                        categoria: item.category,
+                        tipoPublicacion: item.type
+                    }">
+                </app-product-card>
+
             </div>
+
         </div>
+
     </div>
 </section>
 
@@ -178,84 +213,117 @@
     </div>
 
     <div class="row g-4 justify-content-center">
+
         <!-- Paso 01 -->
         <div class="col-12 col-md-4">
             <div class="card border-0 shadow-sm p-4 rounded-4 h-100 card-figma-bg how-step-card">
                 <span class="how-step-bg-number">01</span>
+
                 <div class="how-step-content">
                     <div class="mb-3 d-inline-flex align-items-center justify-content-center rounded-3 bg-white shadow-sm how-icon-box">
                         <i class="fa-solid fa-plus gold-text"></i>
                     </div>
+
                     <h5 class="fw-bold card-title-figma mb-2">Publica tu artículo</h5>
-                    <p class="card-sub small mb-0">Agrega fotos, descripción y precio en menos de 2 minutos. Elige entre vender o intercambiar.</p>
+                    <p class="card-sub small mb-0">
+                        Agrega fotos, descripción y precio en menos de 2 minutos. Elige entre vender o intercambiar.
+                    </p>
                 </div>
             </div>
         </div>
+
         <!-- Paso 02 -->
         <div class="col-12 col-md-4">
             <div class="card border-0 shadow-sm p-4 rounded-4 h-100 card-figma-bg how-step-card">
                 <span class="how-step-bg-number">02</span>
+
                 <div class="how-step-content">
                     <div class="mb-3 d-inline-flex align-items-center justify-content-center rounded-3 bg-white shadow-sm how-icon-box">
                         <i class="fa-solid fa-magnifying-glass gold-text"></i>
                     </div>
+
                     <h5 class="fw-bold card-title-figma mb-2">Conecta con compradores</h5>
-                    <p class="card-sub small mb-0">Recibe mensajes directos de interesados. Negocia el precio o propón un intercambio.</p>
+                    <p class="card-sub small mb-0">
+                        Recibe mensajes directos de interesados. Negocia el precio o propón un intercambio.
+                    </p>
                 </div>
             </div>
         </div>
+
         <!-- Paso 03 -->
         <div class="col-12 col-md-4">
             <div class="card border-0 shadow-sm p-4 rounded-4 h-100 card-figma-bg how-step-card">
                 <span class="how-step-bg-number">03</span>
+
                 <div class="how-step-content">
                     <div class="mb-3 d-inline-flex align-items-center justify-content-center rounded-3 bg-white shadow-sm how-icon-box">
                         <i class="fa-solid fa-shield-halved gold-text"></i>
                     </div>
+
                     <h5 class="fw-bold card-title-figma mb-2">Cierra con seguridad</h5>
-                    <p class="card-sub small mb-0">Utiliza nuestro sistema de pago protegido. Liberamos el dinero cuando confirmas la entrega.</p>
+                    <p class="card-sub small mb-0">
+                        Utiliza nuestro sistema de pago protegido. Liberamos el dinero cuando confirmas la entrega.
+                    </p>
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
-<!-- Publicar productos -->
+<!-- PUBLICAR PRODUCTOS -->
 <div class="container-fluid px-4 px-lg-5 py-4 footer-figma">
+
     <div class="row text-center gy-3 mb-5">
+
         <div class="col-6 col-md-3">
             <span class="small text-muted d-flex align-items-center justify-content-center gap-2">
                 <i class="fa-solid fa-shield-halved gold-text"></i> Pagos 100% protegidos
             </span>
         </div>
+
         <div class="col-6 col-md-3">
             <span class="small text-muted d-flex align-items-center justify-content-center gap-2">
                 <i class="fa-solid fa-arrow-trend-up gold-text"></i> +48.000 artículos activos
             </span>
         </div>
+
         <div class="col-6 col-md-3">
             <span class="small text-muted d-flex align-items-center justify-content-center gap-2">
                 <i class="fa-regular fa-star gold-text"></i> Vendedores verificados
             </span>
         </div>
+
         <div class="col-6 col-md-3">
             <span class="small text-muted d-flex align-items-center justify-content-center gap-2">
                 <i class="fa-solid fa-right-left gold-text"></i> Intercambios seguros
             </span>
         </div>
+
     </div>
 
     <div class="row justify-content-center pb-4">
         <div class="col-12 col-lg-10">
+
             <div class="card card-figma-bg border-0 shadow-sm p-5 text-center rounded-4">
-                <h3 class="fw-bold title-figma mb-2" style="font-size: 1.8rem;">¿Tienes algo que vender o intercambiar?</h3>
-                <p class="text-muted small mb-4">Únete a más de 12.500 usuarios que ya usan UTPINO COMPARTE para dar nueva vida a sus artículos.</p>
+
+                <h3 class="fw-bold title-figma mb-2" style="font-size: 1.8rem;">
+                    ¿Tienes algo que vender o intercambiar?
+                </h3>
+
+                <p class="text-muted small mb-4">
+                    Únete a más de 12.500 usuarios que ya usan UTPINO COMPARTE para dar nueva vida a sus artículos.
+                </p>
+
                 <div>
                     <button (click)="irAPublicar()" class="btn gold-main-btn px-4 py-2 rounded-pill fw-bold">
                         + Publicar mi primer artículo
                     </button>
                 </div>
+
             </div>
+
         </div>
     </div>
+
 </div>

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Http\Request;
@@ -14,21 +15,23 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
-Route::get('/publicaciones', [PublicacionController::class, 'index']); // Ruta pública para que cualquiera vea los productos en el feed
+
+Route::get('/publicaciones', [PublicacionController::class, 'index']);
+Route::get('/publicaciones/{id}', [PublicacionController::class, 'show']);
 
 Route::get('/usuario/{id}/perfil-publico', [PerfilController::class, 'perfilPublico']);
 
-// Rutas protegidas que exigen el token de sesión
+// Rutas protegidas
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/publicaciones', [PublicacionController::class, 'store']);
     Route::get('/mis-publicaciones', [PublicacionController::class, 'misPublicaciones']);
     Route::delete('/publicaciones/{id}', [PublicacionController::class, 'destroy']);
 
-    // --- RUTAS DE CHAT PROTEGIDAS ---
+    // Rutas de chat
     Route::get('/conversaciones', [ChatController::class, 'misConversaciones']);
     Route::get('/conversaciones/{id}/mensajes', [ChatController::class, 'verMensajes']);
     Route::post('/mensajes', [ChatController::class, 'enviarMensaje']);
 });
 
-// Ruta para registrar los reportes de soporte desde Angular
+// Reportes de soporte
 Route::post('/soporte', [SoporteController::class, 'store']);

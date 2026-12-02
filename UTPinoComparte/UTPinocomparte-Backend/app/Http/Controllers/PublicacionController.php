@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Product;
@@ -8,89 +9,121 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
-class PublicacionController {
+class PublicacionController
+{
     public function store(Request $request)
     {
-        $user = $request->user(); // 1. Obtenemos el usuario autenticado
+        $user = $request->user();
 
         $request->validate([
             'nom_prod' => 'required|string|max:150',
             'desc_prod' => 'nullable|string|max:300',
-            'precio' => 'nullable|numeric|max:1000',
+            'precio' => $request->estado === 'Disponible'
+                ? 'required|numeric|min:0.01|max:1000'
+                : 'nullable|numeric|min:0|max:1000',
             'stock' => 'required|integer|min:1',
             'cat_prodid' => 'required|integer',
-            'estado' => 'required|string', // 'Disponible' o 'Intercambio'
-            'motivo_intercambio' => 'nullable|string|max:250',
+            'estado' => 'required|in:Disponible,Intercambio',
+            'motivo_intercambio' => $request->estado === 'Intercambio'
+                ? 'required|string|max:250'
+                : 'nullable|string|max:250',
+            'img_prod' => 'required|image|max:5120'
         ]);
 
         $rutaImagen = null;
+
         if ($request->hasFile('img_prod')) {
-            $rutaImagen = $request->file('img_prod')->store('publicaciones', 'public');
+            $rutaImagen = $request->file('img_prod')
+                ->store('publicaciones', 'public');
         }
 
         try {
             DB::beginTransaction();
 
-            // 2. Creamos el producto con todos los campos nuevos
             $producto = Product::create([
                 'nom_prod' => $request->nom_prod,
                 'descripcion' => $request->desc_prod,
                 'img_prod' => $rutaImagen,
-                'precio' => $request->estado === 'Disponible' ? $request->precio : 0,
+                'precio' => $request->estado === 'Disponible'
+                    ? $request->precio
+                    : 0,
                 'stock' => $request->stock,
                 'estado' => $request->estado,
                 'cat_prodid' => $request->cat_prodid,
-                'motivo_intercambio' => $request->estado === 'Intercambio' ? $request->motivo_intercambio : null
+                'tipo_publicacion' => $request->estado === 'Intercambio'
+                    ? 'intercambio'
+                    : 'venta',
+                'usuarioid' => $user->usuarioid,
+                'motivo_intercambio' => $request->estado === 'Intercambio'
+                    ? $request->motivo_intercambio
+                    : null
             ]);
 
-            // 3. Creamos la publicación amarrada al usuario
             $publicacion = Publication::create([
                 'fecha' => Carbon::now()->toDateString(),
                 'hora' => Carbon::now()->toTimeString(),
                 'estado' => 'Activo',
-                'productoid' => $producto->productoid,
-                'usuarioid' => $user->usuarioid 
+                'productoid' => $producto->productoid
             ]);
 
             DB::commit();
 
             return response()->json([
-                'message' => '¡Producto y publicación creados con éxito!',
+                'message' => '¡Publicación creada correctamente!',
                 'publicacion' => $publicacion->load('producto')
             ], 201);
 
         } catch (\Exception $e) {
             DB::rollBack();
+
+            if ($rutaImagen) {
+                Storage::disk('public')->delete($rutaImagen);
+            }
+
             return response()->json([
-                'error' => 'Ocurrió un error al registrar',
-                'detalle' => $e->getMessage()
+                'message' => 'Error al crear publicación',
+                'error' => $e->getMessage()
             ], 500);
-        } 
+        }
     }
-   public function misPublicaciones(Request $request)
-   {
-     try {
+
+    public function misPublicaciones(Request $request)
+    {
         $user = $request->user();
 
-        if (!$user) {
-            return response()->json(['error' => 'No autorizado'], 401);
-        }
-
-        // Filtramos las publicaciones del usuario autenticado de forma segura
         $publicaciones = Publication::with('producto')
-                        ->where('usuarioid', $user->usuarioid)
-                        ->orderBy('publicacionid', 'desc')
-                        ->get();
+            ->whereHas('producto', function ($query) use ($user) {
+                $query->where('usuarioid', $user->usuarioid);
+            })
+            ->orderBy('publicacionid', 'desc')
+            ->get();
 
         return response()->json($publicaciones, 200);
+    }
 
-     } catch (\Exception $e) {
-        return response()->json([
-            'error' => 'Error al obtener publicaciones',
-            'detalle' => $e->getMessage()
-        ], 500);
-     }
-   }
+    public function show($id)
+    {
+        try {
+            $publicacion = Publication::with('producto.usuario')
+                ->where('publicacionid', $id)
+                ->first();
+
+            if (!$publicacion || !$publicacion->producto) {
+                return response()->json([
+                    'message' => 'Publicación no encontrada.'
+                ], 404);
+            }
+
+            return response()->json($publicacion, 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error al obtener la publicación.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function destroy(Request $request, $id)
     {
         $user = $request->user();
@@ -98,60 +131,58 @@ class PublicacionController {
         try {
             DB::beginTransaction();
 
-            // 1. Buscamos la publicación asegurándonos de que pertenezca al usuario logueado
-            $publicacion = Publication::where('publicacionid', $id)
-                            ->where('usuarioid', $user->usuarioid)
-                            ->first();
+            $publicacion = Publication::with('producto')
+                ->where('publicacionid', $id)
+                ->first();
 
-            if (!$publicacion) {
+            if (
+                !$publicacion ||
+                !$publicacion->producto ||
+                (int) $publicacion->producto->usuarioid !== (int) $user->usuarioid
+            ) {
+                DB::rollBack();
+
                 return response()->json([
                     'detalle' => 'Publicación no encontrada o no tienes permisos para eliminarla.'
                 ], 404);
             }
 
-            // Guardamos el ID del producto antes de borrar la publicación
-            $productoId = $publicacion->productoid;
+            $producto = $publicacion->producto;
 
-            // Opcional: Eliminar la imagen física del servidor si existe
-            if ($publicacion->producto && $publicacion->producto->img_prod) {
-                Storage::disk('public')->delete($publicacion->producto->img_prod);
+            if ($producto->img_prod) {
+                Storage::disk('public')->delete($producto->img_prod);
             }
 
-            // 2. BORRAMOS PRIMERO LA PUBLICACIÓN (Rompe la dependencia de la llave foránea)
             $publicacion->delete();
-
-            // 3. LUEGO BORRAMOS EL PRODUCTO ASOCIADO
-            if ($productoId) {
-                Product::where('productoid', $productoId)->delete();
-            }
+            $producto->delete();
 
             DB::commit();
 
             return response()->json([
-                'message' => 'Publicación y producto eliminados correctamente.'
+                'message' => 'Publicación eliminada correctamente.'
             ], 200);
 
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
-                'detalle' => 'Error al eliminar la publicación: ' . $e->getMessage()
+                'detalle' => 'Error al eliminar publicación: ' . $e->getMessage()
             ], 500);
         }
     }
-    // Método público para listar todas las publicaciones en el catálogo del inicio
+
     public function index()
     {
         try {
-            // Traemos todas las publicaciones con su producto relacionado ordenadas de la más reciente
             $publicaciones = Publication::with('producto')
-                                        ->orderBy('publicacionid', 'desc')
-                                        ->get();
+                ->orderBy('publicacionid', 'desc')
+                ->get();
 
             return response()->json($publicaciones, 200);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => 'Error al obtener el catálogo de publicaciones',
+                'error' => 'Error al obtener el catálogo',
                 'detalle' => $e->getMessage()
             ], 500);
         }
